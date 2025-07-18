@@ -1,0 +1,7 @@
+Flask
+python-dotenv
+Flask-Sockets
+gunicorn
+gevent-websocket
+gevent
+pymongo

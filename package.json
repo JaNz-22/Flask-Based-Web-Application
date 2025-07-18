@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@dotenvx/dotenvx": "^1.45.1",
+    "dotenv": "^16.5.0",
+    "mongodb": "^6.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.4"
+  }
+}

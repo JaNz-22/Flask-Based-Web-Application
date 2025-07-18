@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h1 class="mt-4">User Activity Analytics</h1>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    User Sign-ups per Day
+                </div>
+                <div class="card-body">
+                    <canvas id="userSignupsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    Door Status Distribution
+                </div>
+                <div class="card-body">
+                    <canvas id="doorStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Fetch and render user sign-ups chart
+        fetch('/api/analytics/user_signups')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('userSignupsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'User Sign-ups',
+                            data: data.values,
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            fill: true,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Date'
+                                }
+                            },
+                            y: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Number of Sign-ups'
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+
+        // Fetch and render door status chart
+        fetch('/api/analytics/door_status')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('doorStatusChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Door Status',
+                            data: data.values,
+                            backgroundColor: [
+                                'rgba(40, 167, 69, 0.7)',
+                                'rgba(220, 53, 69, 0.7)',
+                                'rgba(0, 123, 255, 0.7)',
+                                'rgba(255, 193, 7, 0.7)'
+                            ],
+                        }]
+                    },
+                    options: {
+                        responsive: true
+                    }
+                });
+            });
+    });
+</script>
+{% endblock %}

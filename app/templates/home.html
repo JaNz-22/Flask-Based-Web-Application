@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="text-center mt-5 mb-4">
+    <h1>Welcome to Autumn!</h1>
+    <p>
+        This is a portal for fans of Autumn.<br>
+        {% if not session.get('logged_in') %}
+        Please <a href="{{ url_for('login') }}">log in</a> or <a href="{{ url_for('signup') }}">sign up</a> to access all features and information.
+        {% else %}
+        You are logged in. Enjoy all features and information!
+        {% endif %}
+    </p>
+    {% if not session.get('logged_in') %}
+    <div class="bubble-container">
+        <a href="{{ url_for('login') }}" class="bubble">
+            <i class="fas fa-sign-in-alt"></i>
+            Log In
+        </a>
+        <a href="{{ url_for('signup') }}" class="bubble">
+            <i class="fas fa-user-plus"></i>
+            Sign Up
+        </a>
+    </div>
+    {% endif %}
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+.bubble-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    margin-top: 30px;
+}
+.bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 140px;
+    background: #f8f9fa;
+    border-radius: 50%;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: #333;
+    font-size: 1.3em;
+    font-weight: bold;
+}
+.bubble:hover {
+    transform: scale(1.07);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    color: #007bff;
+    text-decoration: none;
+}
+.bubble i {
+    font-size: 2.5em;
+    margin-bottom: 16px;
+}
+</style>
+{% endblock %}

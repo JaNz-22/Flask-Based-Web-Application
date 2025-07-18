@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.form-bubble {
+    max-width: 350px;
+    margin: 60px auto;
+    background-color: #f8f9fa;
+    border-radius: 24px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+    padding: 28px 24px;
+}
+.logo-center {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+.logo-center img {
+    width: 70px;
+    height: 70px;
+}
+</style>
+<div class="form-bubble">
+    <div class="logo-center">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+    </div>
+    <h2 class="text-center mb-4">Sign Up</h2>
+    <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+            {{ form.username.label }}<br>
+            {{ form.username(class="form-control") }}
+            {% for error in form.username.errors %}
+            <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </div>
+        <div class="form-group">
+            {{ form.email.label }}<br>
+            {{ form.email(class="form-control") }}
+            {% for error in form.email.errors %}
+            <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </div>
+        <div class="form-group">
+            {{ form.password.label }}<br>
+            {{ form.password(class="form-control") }}
+            {% for error in form.password.errors %}
+            <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </div>
+        <div class="form-group">
+            {{ form.password2.label }}<br>
+            {{ form.password2(class="form-control") }}
+            {% for error in form.password2.errors %}
+            <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </div>
+        <div class="form-group">
+            {{ form.submit(class="btn btn-success btn-block") }}
+        </div>
+        <div class="text-center">
+            <a href="{{ url_for('login') }}">Already have an account? Log In</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,248 @@
+:root {
+    --text-main: #222;
+    --navbar-bg: #f8f9fa;
+    --bubble-bg: #f8f9fa;
+    --logo-opacity: 0.10;
+    --map-stroke: #111;
+    --nav-link-color: #000; /* Black text for navbar links in light mode */
+}
+
+body.dark-mode {
+    background: linear-gradient(90deg,
+            #23272b 0%,
+            #6e5c1e 10%,
+            #bfa14a 25%,
+            #23272b 50%,
+            #bfc1c2 80%,
+            #a7a9ac 100%);
+    --text-main: #f8f9fa;
+    --navbar-bg: #23272b;
+    --bubble-bg: #23272b;
+    --logo-opacity: 0.07;
+    --map-stroke: #fff;
+    --nav-link-color: #fff; /* White text for navbar links in dark mode */
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: #ffe066; /* Fallback */
+    background: linear-gradient(90deg,
+        #bfa14a 0%,
+        #ffe066 10%,
+        #ffe066 20%,
+        #bfa14a 35%,
+        #ffe066 45%,
+        #fffbe6 55%,
+        #bfc1c2 75%,
+        #a7a9ac 85%,
+        #bfc1c2 92%,
+        #a7a9ac 100%);
+    background-blend-mode: lighten;
+    color: var(--text-main);
+    transition: background 0.3s, color 0.3s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 350px;
+    height: 350px;
+
+    opacity: var(--logo-opacity);
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+:is(.navbar, .form-bubble, .bubble) {
+    background: var(--navbar-bg) !important;
+    color: var(--text-main) !important;
+    transition: background 0.3s, color 0.3s;
+}
+
+.navbar {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    margin-bottom: 0;
+    border-bottom: 1px solid #fffafa;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    background: var(--navbar-bg) !important;
+}
+
+/* Apply color to navbar links based on theme */
+.navbar .nav-link {
+    color: var(--nav-link-color) !important;
+    transition: color 0.3s;
+}
+
+/* Style the navbar toggler icon based on theme */
+.navbar-toggler {
+    border-color: var(--nav-link-color) !important;
+}
+
+.navbar-toggler-icon {
+    background-image: none !important;
+    position: relative;
+}
+
+.navbar-toggler-icon::before {
+    content: '☰';
+    font-size: 1.5rem;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--nav-link-color);
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--nav-link-color) !important;
+}
+
+.navbar-brand img {
+    margin-right: 0.5rem;
+}
+
+.navbar-nav {
+    margin-left: auto;
+    align-items: center;
+}
+
+.nav-bubble-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 38px;
+    background: var(--bubble-bg);
+    border-radius: 19px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: #333;
+    font-size: 1em;
+    font-weight: bold;
+    margin-left: 10px;
+    border: none;
+}
+
+.nav-bubble-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    color: #007bff;
+    text-decoration: none;
+}
+
+.nav-bubble-btn i {
+    font-size: 1.1em;
+    margin-right: 8px;
+}
+
+.navbar-brand img {
+    margin-right: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+
+    .navbar-brand img {
+        width: 48px !important;
+        height: 48px !important;
+    }
+}
+
+.main-content-centered {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    flex-grow: 1;
+    overflow-y: hidden;
+}
+
+.door-hover-area {
+    stroke-width: 2.5 !important;
+    cursor: pointer;
+    fill: transparent;
+    transition: stroke 0.2s;
+}
+
+.svg-map * {
+    stroke: var(--map-stroke) !important;
+    transition: stroke 0.3s;
+}
+.bubble.event-log {
+    max-height: 110px;
+    overflow-y: auto;
+}
+.controls {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.label-text {
+  font-family: sans-serif;
+  font-size: 14px;
+  color: #333;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 24px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #e74c3c;
+}
+
+input:checked + .slider:before {
+  transform: translateX(22px);
+}

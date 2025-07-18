@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Home Page{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5 mb-4">
+    <h1>Welcome to Autumn!</h1>
+    <p>
+        This is a portal for fans of Autumn.<br>
+        Where the world of gaming meets community spirit!
+    </p>
+</div>
+
+<div class="container mt-5">
+    <div class="dashboard card shadow-sm p-4 mb-5 bg-white rounded">
+        <p class="lead">
+            Welcome{% if session.get('username') %}, {{ session.get('username') }}{% endif %}!<br>
+            You are now logged in. Explore the site using the navigation above.
+        </p>
+        <ul>
+            <li>View interactive floor maps</li>
+            <li>Check out the latest news and events</li>
+            <li>Contact us or learn more about the community</li>
+        </ul>
+    </div>
+</div>
+
+<div class="bubble-container">
+    <a href="dashboard.html" class="bubble" aria-label="Maps">
+        <i class="fas fa-map-marked-alt"></i>
+        Maps
+    </a>
+    <a href="#" class="bubble" aria-label="News">
+        <i class="fas fa-newspaper"></i>
+        News
+    </a>
+    <a href="contact.html" class="bubble" aria-label="Contact">
+        <i class="fas fa-envelope"></i>
+        Contact
+    </a>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.bubble-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 50vh;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+.bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 140px;
+    background: #f8f9fa;
+    border-radius: 50%;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: #333;
+    font-size: 1.3em;
+    font-weight: bold;
+}
+.bubble:hover {
+    transform: scale(1.07);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    color: #007bff;
+    text-decoration: none;
+}
+.bubble i {
+    font-size: 2.5em;
+    margin-bottom: 16px;
+}
+
+/* Responsive design for index page */
+@media (max-width: 768px) {
+    .bubble-container {
+        height: auto;
+        gap: 20px;
+        padding: 2rem 1rem;
+        flex-direction: column;
+    }
+    
+    .bubble {
+        width: 120px;
+        height: 120px;
+        font-size: 1.1em;
+    }
+    
+    .bubble i {
+        font-size: 2em;
+        margin-bottom: 12px;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .dashboard {
+        margin: 1rem 0;
+        padding: 1.5rem !important;
+    }
+    
+    h1 {
+        font-size: 1.8rem;
+    }
+    
+    .lead {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .bubble-container {
+        gap: 15px;
+        padding: 1.5rem 0.5rem;
+    }
+    
+    .bubble {
+        width: 100px;
+        height: 100px;
+        font-size: 1em;
+    }
+    
+    .bubble i {
+        font-size: 1.8em;
+        margin-bottom: 10px;
+    }
+    
+    .dashboard {
+        padding: 1rem !important;
+    }
+    
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    .text-center {
+        padding: 0 1rem;
+    }
+}
+</style>
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+{% endblock %}
