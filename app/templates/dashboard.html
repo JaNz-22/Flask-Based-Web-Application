@@ -2,194 +2,308 @@
 
 {% block content %}
 <style>
+    /* 1. CSS Variables */
+    :root {
+        /* Color Variables */
+        --primary-color: #007bff;
+        --primary-hover: #0056b3;
+        --secondary-color: #6c757d;
+        --secondary-hover: #545b62;
+        --success-color: #28a745;
+        --success-hover: #218838;
+        --danger-color: #dc3545;
+        --danger-hover: #c82333;
+        --light-bg: #f8f9fa;
+        --dark-bg: #2c3e50;
+        --dark-bg-secondary: #34495e;
+        --text-light: #ecf0f1;
+        --text-dark: #333;
+        --border-light: #dee2e6;
+        --border-dark: #34495e;
+        --hover-light: #e9ecef;
+        --hover-dark: #34495e;
+        --shadow-light: rgba(0, 0, 0, 0.1);
+        --shadow-dark: rgba(0, 0, 0, 0.3);
+        
+        /* Sidebar Variables */
+        --sidebar-width: 250px;
+        --sidebar-bg: var(--bubble-bg);
+        --sidebar-text: var(--text-main);
+        --sidebar-border: rgba(255, 255, 255, 0.1);
+        --sidebar-item-hover: rgba(255, 255, 255, 0.1);
+        --sidebar-item-active: var(--primary-color);
+        --sidebar-item-active-text: #fff;
+        --sidebar-shadow: rgba(0, 0, 0, 0.3);
+        
+        /* Spacing Variables */
+        --spacing-xs: 0.25rem;
+        --spacing-sm: 0.5rem;
+        --spacing-md: 1rem;
+        --spacing-lg: 1.5rem;
+        --spacing-xl: 2rem;
+        
+        /* Transition Variables */
+        --transition-fast: 0.2s ease;
+        --transition-normal: 0.3s ease;
+        --transition-slow: 0.5s ease;
+        
+        /* Border Radius */
+        --border-radius-sm: 3px;
+        --border-radius-md: 5px;
+        --border-radius-lg: 10px;
+        
+        /* Component Sizes */
+        --bubble-height: 110px;
+        --event-log-height: 70px;
+    }
+
+    /* 2. Dark Mode Variables */
+    body.dark-mode {
+        --sidebar-bg: rgba(20, 20, 30, 0.8);
+        --sidebar-text: var(--text-main);
+        --sidebar-border: rgba(255, 255, 255, 0.1);
+        --sidebar-item-hover: rgba(255, 255, 255, 0.1);
+        --sidebar-item-active: #3498db;
+        --sidebar-shadow: rgba(0, 0, 0, 0.5);
+    }
+
+    /* 3. Base Styles */
     body {
         overflow-x: hidden; /* Prevent horizontal scrolling */
     }
 
+    /* 4. Layout Components */
+    /* Dashboard Container */
     .dashboard-container {
         display: flex;
         position: relative;
         margin-top: 2px;
     }
 
+    /* Sidebar */
     .sidebar {
-        width: 250px;
-        background-color: #f8f9fa;
-        padding: 1rem;
-        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        width: var(--sidebar-width);
+        background-color: var(--sidebar-bg) !important;
+        color: var(--sidebar-text);
+        padding: var(--spacing-md);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
         height: calc(100vh - 90px);
-        position: fixed !important; /* Adjust based on navbar height */
+        position: fixed !important;
         top: 90px;
         left: 0;
         overflow-y: auto;
         z-index: 100;
         will-change: transform;
-        transition: transform 0.3s ease-in-out;
-
+        transition: transform 0.3s ease-in-out, background-color 0.3s ease, color 0.3s ease;
+        border-right: 1px solid var(--sidebar-border);
+        backdrop-filter: blur(10px);
+        border-radius: 0 24px 24px 0;
     }
 
-    .main-content {
-        margin-left: 250px; /* Same as the sidebar width */
-        padding: 1rem;
-        width: calc(100% - 250px); /* Ensure it takes the remaining width */
-        min-height: calc(100vh - 90px);
-        overflow-x: hidden; /* Prevent horizontal overflow */
-        box-sizing: border-box;
-        transition: margin-left 0.3s ease-in-out, width 0.3s ease-in-out;
-
-    }
-
-    .floor-dropdown {
-        position: relative;
-        display: inline-block;
-        margin-left: 1rem;
-    }
-
-    .floor-dropdown-btn {
-        background-color: #007bff;
-        color: white;
-        padding: 0.5rem 1rem;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        font-weight: bold;
+    /* Sidebar content styles */
+    .sidebar h3 {
+        color: var(--sidebar-text);
+        margin-bottom: var(--spacing-md);
+        padding-bottom: var(--spacing-sm);
+        border-bottom: 1px solid var(--sidebar-border);
+        font-size: 1.2rem;
+        font-weight: 600;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        transition: background-color 0.3s;
+        gap: var(--spacing-sm);
     }
 
-    .floor-dropdown-btn:hover {
-        background-color: #0056b3;
+    .sidebar h3 i {
+        font-size: 1.1rem;
+        opacity: 0.8;
     }
 
-    .floor-dropdown-btn::after {
-        content: "▼";
-        font-size: 0.8rem;
-        transition: transform 0.3s;
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
     }
 
-    .floor-dropdown-btn.active::after {
-        transform: rotate(180deg);
+    .sidebar li {
+        margin-bottom: var(--spacing-sm);
     }
 
-    .floor-dropdown-content {
-        display: none;
-        position: absolute;
-        background-color: white;
-        min-width: 120px;
-        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-        border-radius: 5px;
-        z-index: 1000;
-        top: 100%;
-        left: 0;
-        margin-top: 5px;
-        border: 1px solid #ddd;
-    }
-
-    .floor-dropdown-content.show {
-        display: block;
-    }
-
-    .floor-dropdown-item {
-        color: #333;
-        padding: 0.75rem 1rem;
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem var(--spacing-md);
+        color: var(--sidebar-text);
         text-decoration: none;
-        display: block;
-        transition: background-color 0.3s;
-        border-radius: 5px;
-        margin: 2px;
+        border-radius: 0.375rem;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        font-weight: 500;
     }
 
-    .floor-dropdown-item:hover {
-        background-color: #f1f1f1;
+    .sidebar a i {
+        font-size: 1rem;
+        width: 1.2rem;
+        text-align: center;
+        opacity: 0.7;
+        transition: opacity 0.3s ease;
+    }
+
+    .sidebar a:hover {
+        background-color: var(--sidebar-item-hover);
+        color: var(--sidebar-text);
         text-decoration: none;
-        color: #007bff;
     }
 
-    .floor-dropdown-item.active {
-        background-color: #007bff;
-        color: white;
+    .sidebar a:hover i {
+        opacity: 1;
     }
 
+    .sidebar a.active {
+        background-color: var(--sidebar-item-active);
+        color: var(--sidebar-item-active-text);
+    }
+
+    .sidebar a.active i {
+        opacity: 1;
+    }
+
+    .sidebar a:focus {
+        outline: 2px solid var(--sidebar-item-active);
+        outline-offset: 2px;
+    }
+
+    /* Sidebar scrollbar styling */
+    .sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+        background: var(--sidebar-bg);
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: var(--sidebar-border);
+        border-radius: var(--border-radius-sm);
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+        background: var(--sidebar-item-hover);
+    }
+
+    /* Dark mode specific enhancements */
+    body.dark-mode .sidebar {
+        background-color: var(--sidebar-bg) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Main Content */
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: var(--spacing-md);
+        width: calc(100% - var(--sidebar-width));
+        min-height: calc(100vh - 90px);
+        overflow-x: hidden;
+        box-sizing: border-box;
+        transition: margin-left 0.3s ease-in-out, width 0.3s ease-in-out;
+    }
+
+    /* 5. UI Components */
+    /* Dashboard Bubbles */
     .dashboard-bubbles {
         display: flex;
-        gap: 1rem;
+        gap: var(--spacing-md);
         flex-wrap: wrap;
-        margin-bottom: 1rem;
+        margin-bottom: var(--spacing-md);
         justify-content: space-between;
         width: 100%;
         max-width: 100%;
         overflow: hidden;
         box-sizing: border-box;
+        align-items: stretch;
     }
 
     .bubble {
         background: var(--bubble-bg, #f1f1f1);
-        padding: 1rem;
-        border-radius: 10px;
+        padding: var(--spacing-md);
+        border-radius: var(--border-radius-lg);
         min-width: 200px;
         max-width: 300px;
         flex: 1;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 2px 6px var(--shadow-light);
         overflow: hidden;
         box-sizing: border-box;
         flex-shrink: 0;
         contain: layout style;
+        height: var(--bubble-height);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .bubble-title {
+        font-weight: bold;
+        margin-bottom: var(--spacing-sm);
+        flex: 0 0 auto;
     }
 
     .bubble-value {
-        font-size: 1.8rem;
+        font-size: 1.5rem;
+        flex: 1 0 auto;
+        display: flex;
+        align-items: center;
         font-weight: bold;
-        margin-top: 0.5rem;
     }
 
-    .event-log {
-        height: 120px;
-        max-height: 120px;
+    .coordinate-bubble .bubble-value {
+        font-size: 0.9rem;
+    }
+
+    /* Event Log Styles */
+    .bubble.event-log {
+        max-height: var(--bubble-height) !important;
+        height: var(--bubble-height) !important;
+        overflow: hidden !important;
         display: flex;
         flex-direction: column;
-        overflow: hidden;
-        flex-shrink: 0;
     }
 
-    .event-log #event-log {
+    .event-log-list {
+        font-size: 0.8rem;
+        list-style-type: none;
+        padding-left: 0;
+        margin: 0;
+        max-height: var(--event-log-height) !important;
+        overflow-y: auto !important;
         flex: 1;
-        overflow-y: auto;
-        max-height: 80px;
-        height: 80px;
-        margin-top: 0.5rem;
-        padding-right: 5px;
-        box-sizing: border-box;
-        flex-shrink: 0;
     }
 
-    .event-log #event-log::-webkit-scrollbar {
+    .event-log-list::-webkit-scrollbar {
         width: 4px;
     }
 
-    .event-log #event-log::-webkit-scrollbar-track {
+    .event-log-list::-webkit-scrollbar-track {
         background: #f1f1f1;
-        border-radius: 2px;
+        border-radius: var(--border-radius-sm);
     }
 
-    .event-log #event-log::-webkit-scrollbar-thumb {
+    .event-log-list::-webkit-scrollbar-thumb {
         background: #888;
-        border-radius: 2px;
+        border-radius: var(--border-radius-sm);
     }
 
-    .event-log #event-log::-webkit-scrollbar-thumb:hover {
+    .event-log-list::-webkit-scrollbar-thumb:hover {
         background: #555;
     }
 
+    /* SVG Container */
     .svg-container {
         position: relative;
         border: 1px solid rgb(247, 243, 243);
-        border-radius: 8px;
+        border-radius: var(--border-radius-lg);
         overflow: hidden;
         width: 700px;
-        margin-left: 0;
-        background-color: #f8f9fa;
+        margin: 0 auto;
+        background-color: white;
         aspect-ratio: 1400 / 1250;
         height: 600px;
         display: flex;
@@ -208,35 +322,6 @@
         display: block;
     }
 
-    .search-and-filter {
-        margin-bottom: 1rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        align-items: center;
-        margin-bottom: 1rem;
-    }
-
-    .floor-dropdown-container {
-        display: flex;
-        align-items: center;
-        margin-bottom: 1rem;
-        justify-content: flex-start;
-    }
-
-    .form-control {
-        max-width: 200px;
-    }
-
-    .zoom-controls {
-        text-align: center;
-        margin-bottom: 10px;
-    }
-
-    .zoom-controls .btn {
-        margin: 0 5px;
-    }
-
     .coordinate-display {
         position: absolute;
         top: 15px;
@@ -244,7 +329,7 @@
         background: rgba(0, 0, 0, 0.9);
         color: #00ff00;
         padding: 10px 15px;
-        border-radius: 2px;
+        border-radius: var(--border-radius-sm);
         font-family: 'Courier New', monospace;
         font-size: 14px;
         font-weight: bold;
@@ -261,9 +346,398 @@
         flex-shrink: 0;
         flex-grow: 0;
         border: 2px solid #00ff00;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 4px 8px var(--shadow-dark);
     }
 
+    /* Controls Container */
+    .controls-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-md);
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+
+    .floor-dropdown-container {
+        margin-bottom: 0;
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: flex-start;
+        order: 1;
+    }
+
+    .zoom-controls {
+        text-align: center;
+        margin-bottom: 0;
+        margin-top: 0;
+        flex: 1 1 auto;
+        order: 2;
+        display: flex;
+        justify-content: center;
+    }
+
+    .door-management-controls {
+        display: flex;
+        gap: var(--spacing-sm);
+        margin-bottom: 0;
+        justify-content: flex-end;
+        flex: 0 0 auto;
+        order: 3;
+    }
+
+    .zoom-controls .btn {
+        margin: 0 3px;
+    }
+
+    /* Floor Dropdown Styles */
+    .floor-dropdown {
+        position: relative;
+        display: inline-block;
+        margin-left: 0;
+    }
+
+    .floor-dropdown-btn {
+        background-color: var(--primary-color);
+        color: white;
+        padding: var(--spacing-sm) var(--spacing-md);
+        border: none;
+        border-radius: var(--border-radius-md);
+        cursor: pointer;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        transition: background-color 0.3s;
+    }
+
+    .floor-dropdown-btn:hover {
+        background-color: var(--primary-hover);
+    }
+
+    .floor-dropdown-btn::after {
+        content: "▼";
+        font-size: 0.8rem;
+        transition: transform 0.3s;
+    }
+
+    .floor-dropdown-btn.active::after {
+        transform: rotate(180deg);
+    }
+
+    .floor-dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: white;
+        min-width: 120px;
+        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+        border-radius: var(--border-radius-md);
+        z-index: 1000;
+        top: 100%;
+        left: 0;
+        margin-top: 5px;
+        border: 1px solid #ddd;
+    }
+
+    .floor-dropdown-content.show {
+        display: block;
+    }
+
+    .floor-dropdown-item {
+        color: var(--text-dark);
+        padding: 0.75rem var(--spacing-md);
+        text-decoration: none;
+        display: block;
+        transition: background-color 0.3s;
+        border-radius: var(--border-radius-md);
+        margin: 2px;
+    }
+
+    .floor-dropdown-item:hover {
+        background-color: #f1f1f1;
+        text-decoration: none;
+        color: var(--primary-color);
+    }
+
+    .floor-dropdown-item.active {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    /* Search & Filter Controls */
+    .search-and-filter {
+        margin-bottom: var(--spacing-md);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+        align-items: center;
+    }
+
+    .form-control {
+        max-width: 200px;
+    }
+
+    /* Door Management Buttons */
+    .door-management-btn {
+        padding: var(--spacing-sm) var(--spacing-md);
+        border: none;
+        border-radius: var(--border-radius-md);
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+    }
+
+    .add-door-btn {
+        background-color: #28a745;
+        color: white;
+        font-weight: bold;
+        padding: 10px 15px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+
+    .add-door-btn:hover {
+        background-color: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .delete-door-btn {
+        background-color: var(--danger-color);
+        color: white;
+    }
+
+    .delete-door-btn:hover {
+        background-color: var(--danger-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+    }
+
+    .delete-door-btn.active {
+        background-color: #bd2130;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.25);
+    }
+
+    /* Status indicator */
+    .status-indicator {
+        display: inline-block;
+        padding: var(--spacing-xs) 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-left: var(--spacing-md);
+    }
+
+    .status-add {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-delete {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    /* Mobile sidebar overlay */
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    body.dark-mode .sidebar-overlay {
+        background-color: rgba(0, 0, 0, 0.7);
+    }
+    
+    .sidebar-overlay.show {
+        display: block;
+        opacity: 1;
+    }
+    
+    /* Mobile sidebar toggle button styles */
+    .mobile-sidebar-toggle {
+        transition: all 0.3s ease-in-out !important;
+    }
+    
+    .mobile-sidebar-toggle:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important;
+    }
+
+    /* 6. Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background-color: white;
+        padding: var(--spacing-xl);
+        border-radius: var(--border-radius-lg);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        animation: slideIn 0.3s ease;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: var(--spacing-md);
+        border-bottom: 2px solid #f1f1f1;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--text-dark);
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #999;
+        transition: color 0.3s ease;
+    }
+
+    .close-btn:hover {
+        color: var(--text-dark);
+    }
+
+    .form-group {
+        margin-bottom: var(--spacing-md);
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: var(--spacing-sm);
+        font-weight: bold;
+        color: var(--text-dark);
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #ddd;
+        border-radius: var(--border-radius-md);
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: var(--spacing-md);
+        justify-content: flex-end;
+        margin-top: var(--spacing-xl);
+        padding-top: var(--spacing-md);
+        border-top: 2px solid #f1f1f1;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: var(--border-radius-md);
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-secondary {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: var(--secondary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+    }
+
+    /* 7. Special Mode Styles */
+    /* Delete mode styles */
+    .delete-mode .door-element {
+        cursor: crosshair !important;
+        stroke-width: 3 !important;
+        filter: drop-shadow(0 0 5px rgba(220, 53, 69, 0.7));
+    }
+
+    .delete-mode .door-element:hover {
+        stroke: var(--danger-color) !important;
+        stroke-width: 4 !important;
+        filter: drop-shadow(0 0 10px rgba(220, 53, 69, 1));
+    }
+
+    /* Add mode styles */
+    .add-mode .svg-container {
+        cursor: crosshair;
+    }
+
+    .add-mode .svg-map {
+        cursor: crosshair;
+    }
+
+    /* 8. Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideIn {
+        from { transform: translateY(-50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* 9. Media Queries */
+    /* Large screens */
     @media (max-width: 1400px) {
         .svg-container {
             max-height: 75vh;
@@ -272,6 +746,7 @@
         }
     }
 
+    /* Medium screens */
     @media (max-width: 1024px) {
         .dashboard-container {
             flex-direction: column;
@@ -283,13 +758,13 @@
             position: relative;
             top: 0;
             transform: none;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 5px var(--shadow-light);
         }
         
         .main-content {
             margin-left: 0;
             width: 100%;
-            padding: 0.5rem;
+            padding: var(--spacing-sm);
         }
         
         .svg-container {
@@ -314,11 +789,11 @@
             flex: 1 1 calc(50% - 0.5rem);
             min-width: 200px;
         }
-
     }
 
+    /* Tablets */
     @media (max-width: 768px) {
-                body {
+        body {
             padding-top: 70px; /* Reduce top padding for mobile */
         }
         
@@ -340,7 +815,7 @@
         .main-content {
             margin-left: 0;
             width: 100%;
-            padding: 0.5rem;
+            padding: var(--spacing-sm);
         }
         
         .svg-container {
@@ -360,27 +835,28 @@
 
         .dashboard-bubbles {
             flex-direction: column;
-            gap: 0.5rem;
+            gap: var(--spacing-sm);
         }
 
         .bubble {
             min-width: 150px;
             max-width: 250px;
             flex: none;
+            height: 100px; /* Slightly smaller on mobile */
         }
 
         .event-log {
             height: 100px;
         }
 
-        .event-log #event-log {
+        .event-log-list {
             max-height: 60px;
         }
          
         .search-and-filter {
             flex-direction: column;
             align-items: stretch;
-            gap: 0.5rem;
+            gap: var(--spacing-sm);
         }
         
         .form-control {
@@ -388,19 +864,76 @@
         }
         
         .form-check {
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--spacing-sm);
         }
         
         .zoom-controls {
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--spacing-sm);
         }
         
         .zoom-controls .btn {
             margin: 0 2px;
             padding: 0.375rem 0.75rem;
         }
+        
+        .controls-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .floor-dropdown-container {
+            justify-content: center;
+            margin-bottom: var(--spacing-sm);
+            order: 1;
+        }
+        
+        .zoom-controls {
+            text-align: center;
+            margin-bottom: var(--spacing-sm);
+            order: 2;
+        }
+        
+        .door-management-controls {
+            justify-content: center;
+            order: 3;
+        }
+        
+        .door-management-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .door-management-btn {
+            justify-content: center;
+        }
+
+        .modal-content {
+            margin: var(--spacing-md);
+            width: calc(100% - 2rem);
+        }
+
+        .modal-actions {
+            flex-direction: column;
+        }
+        
+        /* Prevent text selection on mobile interactions */
+        .sidebar, .main-content {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        /* Re-enable text selection for input fields */
+        input, textarea, .form-control {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
     }
 
+    /* Mobile phones */
     @media (max-width: 480px) {
         body {
             padding-top: 60px;
@@ -436,7 +969,7 @@
             height: 90px;
         }
 
-        .event-log #event-log {
+        .event-log-list {
             max-height: 50px;
             font-size: 0.7rem;
         }
@@ -451,69 +984,20 @@
         }
         
         .zoom-controls .btn {
-            padding: 0.25rem 0.5rem;
+            padding: 0.25rem var(--spacing-sm);
             font-size: 0.9rem;
         }
     }
-    
-    /* Mobile sidebar overlay */
-    .sidebar-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 1040;
-        display: none;
-        opacity: 0;
-        transition: opacity 0.3s ease-in-out;
-    }
-    
-    .sidebar-overlay.show {
-        display: block;
-        opacity: 1;
-    }
-    
-    /* Mobile sidebar toggle button styles */
-    .mobile-sidebar-toggle {
-        transition: all 0.3s ease-in-out !important;
-    }
-    
-    .mobile-sidebar-toggle:hover {
-        transform: scale(1.1);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important;
-    }
-    
-    /* Prevent text selection on mobile interactions */
-    @media (max-width: 768px) {
-        .sidebar, .main-content {
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-        
-        /* Re-enable text selection for input fields */
-        input, textarea, .form-control {
-            -webkit-user-select: text;
-            -moz-user-select: text;
-            -ms-user-select: text;
-            user-select: text;
-        }
-    }
-    
 </style>
 
 <div class="dashboard-container">
      <!-- Sidebar -->
     <div class="sidebar" id="fixed-sidebar">
-        <h3>Accounts</h3>
+        <h3><i class="fas fa-users"></i> Accounts</h3>
         <ul>
-            <li><a href="#">User Management</a></li>
-            <li><a href="#">Link 2</a></li>
-            <li><a href="#">Link 3</a></li>
-            <li><a href="#">Link 4</a></li>
+            <li><a href="#"><i class="fas fa-user-cog"></i> User Management</a></li>
+            <li><a href="{{ url_for('analytics') }}"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
         </ul>
     </div>
 
@@ -521,22 +1005,22 @@
         <!-- Dashboard Bubbles -->
         <div class="dashboard-bubbles">
             <div class="bubble">
-                <div style="font-weight:bold;">Floors Active</div>
+                <div class="bubble-title">Floors Active</div>
                 <div class="bubble-value">4</div>
             </div>
             <div class="bubble">
-                <div style="font-weight:bold;">Doors Monitored</div>
+                <div class="bubble-title">Doors Monitored</div>
                 <div class="bubble-value" id="doors-monitored-value">{{ doors_monitored }}</div>
             </div>
             <div class="bubble event-log">
-                <div style="font-weight:bold;">Event Log</div>
-                <ul id="event-log" style="font-size: 0.8rem; list-style-type: none; padding-left: 0; margin: 0;">
+                <div class="bubble-title">Event Log</div>
+                <ul id="event-log" class="event-log-list">
                     <li>No events yet.</li>
                 </ul>
             </div>
             <div class="bubble coordinate-bubble">
-                <div style="font-weight:bold;">📍 Map Coordinates</div>
-                <div id="coordinate-display-bubble" class="bubble-value" style="font-family: 'Courier New', monospace; color: #007bff; font-size: 0.9rem;">
+                <div class="bubble-title">📍 Map Coordinates</div>
+                <div id="coordinate-display-bubble" class="bubble-value">
                     Click on map
                 </div>
             </div>
@@ -563,35 +1047,49 @@
             </div>
         </div>
 
-        <!-- Floor Dropdown (moved below search bar) -->
-        <div class="floor-dropdown-container">
-            <!-- Floor Selector Dropdown -->
-            <div class="floor-dropdown">
-                <button class="floor-dropdown-btn" id="floor-dropdown-btn">
-                    Floors (Floor {{ floor }})
-                </button>
-                <div class="floor-dropdown-content" id="floor-dropdown-content">
-                    {% for f in range(1, 5) %}
-                        <a href="{{ url_for('dashboard', floor=f|string) }}"
-                        class="floor-dropdown-item {% if floor == f|string %}active{% endif %}">
-                            Floor {{ f }}
-                        </a>
-                    {% endfor %}
+        <div class="controls-container">
+            <!-- Zoom Controls -->
+            <div class="zoom-controls">
+                <button id="zoom-in" class="btn btn-secondary" type="button">+</button>
+                <button id="zoom-out" class="btn btn-secondary" type="button">-</button>
+                <button id="reset-view" class="btn btn-secondary" type="button">&#8634;</button>
+            </div>
+
+            <!-- Floor Dropdown -->
+            <div class="floor-dropdown-container">
+                <div class="floor-dropdown">
+                    <button class="floor-dropdown-btn" id="floor-dropdown-btn">
+                        Floors (Floor {{ floor }})
+                    </button>
+                    <div class="floor-dropdown-content" id="floor-dropdown-content">
+                        {% for f in range(1, 5) %}
+                            <a href="{{ url_for('dashboard', floor=f|string) }}"
+                            class="floor-dropdown-item {% if floor == f|string %}active{% endif %}">
+                                Floor {{ f }}
+                            </a>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <!-- Zoom Controls -->
-        <div class="zoom-controls">
-            <button id="zoom-in" class="btn btn-secondary" type="button">+</button>
-            <button id="zoom-out" class="btn btn-secondary" type="button">-</button>
-            <button id="reset-view" class="btn btn-secondary" type="button">&#8634;</button>
+            
+            <!-- Door Management Controls -->
+            <div class="door-management-controls">
+                <button id="add-door-btn" class="door-management-btn add-door-btn">
+                    <i class="fas fa-plus"></i>
+                    Add Door
+                </button>
+                <button id="delete-door-btn" class="door-management-btn delete-door-btn">
+                    <i class="fas fa-trash"></i>
+                    Delete Door
+                </button>
+                <span id="mode-status" class="status-indicator" style="display: none;"></span>
+            </div>
         </div>
 
         <!-- SVG Map for Current Floor -->
         <div class="svg-container">
             <div id="coordinate-display" class="coordinate-display">
-                <div style="font-size: 12px; margin-bottom: 5px;">📍 SVG Coordinates</div>
+                <div class="coordinate-display-header">📍 SVG Coordinates</div>
                 <div id="coordinate-values">Click on the map</div>
             </div>
         {% if floor == '1' %}
@@ -599,25 +1097,6 @@
             viewBox="0 0 655.90205 558.53538" version="1.1" id="svg-floor-1" xmlns="http://www.w3.org/2000/svg">
             <image href="{{ url_for('static', filename='images/1st_Floor_Asti.png') }}" x="0" y="0" width="655.90205" height="558.53538" opacity="0.8"/>
             <g id="layer3">
-                <ellipse id="Front-Lobby-Door" cx="317.72818" cy="499.10599" rx="4.6619363" ry="5.0896564" fill="red" stroke="black" stroke-width="1" />
-                <circle id="FAD-Room" cx="458.16483" cy="424.70694" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="AUDITOR" cx="471.47238" cy="378.84891" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="FAD-door1" cx="537.10986" cy="424.61942" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="FAD-door2" cx="550.72131" cy="424.87869" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="FAD-door3" cx="628.10059" cy="424.93381" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="AUDITOR-door" cx="514.89056" cy="372.56659" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="KMD_LIB-room" cx="466.39398" cy="283.95288" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="KMD_LIB-door1" cx="500.28018" cy="266.83121" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="Training-Room-door2" cx="267.47391" cy="139.84254" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="Door3" cx="234.16393" cy="139.98985" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="Back-Lobby-Door" cx="327.01758" cy="43.476322" r="5" fill="red" stroke="black" stroke-width="1" />
-                <circle id="Door1" cx="407.51059" cy="83.619339" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="Door2" cx="437.99866" cy="83.173264" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="PANTRY" cx="466.21524" cy="130.98936" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="Conference-Room" cx="466.00137" cy="152.26846" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="path21" cx="586.01202" cy="187.94798" r="5" fill="orange" stroke="black" stroke-width="1" />
-                <ellipse id="KMD_LIB-door2" cx="586.01202" cy="187.94798" rx="3.2356703" ry="3.2027996" fill="green" stroke="black" stroke-width="1" />
-                <ellipse id="Training-Room-door1" cx="390.37958" cy="139.5779" rx="4.0073829" ry="4.2342157" fill="green" stroke="black" stroke-width="1" />
             </g>
         </svg>
         {% elif floor == '2' %}
@@ -625,36 +1104,6 @@
             viewBox="0 0 684.74164 504.82501" version="1.1" id="svg-floor-2" xmlns="http://www.w3.org/2000/svg">
             <image href="{{ url_for('static', filename='images/2nd_Floor_Asti.png') }}" x="0" y="0" width="684.74164" height="504.82501" opacity="0.8"/>
             <g id="layer2">
-                <circle id="ESG-LAB" cx="65.81015" cy="107.75098" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="PEDRO" cx="246.18262" cy="163.66386" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="Door1" cx="386.35901" cy="98.784157" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="RDD-CONFERENCE-ROOM" cx="461.47238" cy="98.208565" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="RDD-STAFF-AREA-door2" cx="471.04141" cy="118.78562" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="DIvAs" cx="463.77365" cy="198.30954" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="RDD-STAFF-AREA2" cx="446.73065" cy="183.55586" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="RDD-STAFF-AREA-door1" cx="566.08429" cy="113.38953" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="RDD-CHIEF" cx="627.93903" cy="63.496727" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="RDD-STAFF-AREA1" cx="604.18781" cy="198.51303" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="RDD-ENTRANCE-and-STAFF-AREA" cx="481.04214" cy="295.70493" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="OD-BOARD-ROOM-door2" cx="570.90479" cy="363.19186" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="OD-RECORDS_PANTRY" cx="591.05017" cy="363.26379" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="OD-RECORDS-door" cx="629.90186" cy="364.12717" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="Door2" cx="650.98248" cy="383.19333" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="DIRECTORS-OFFICE" cx="571.40845" cy="448.80957" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="OD-STAFF-AREA" cx="481.04211" cy="377.14969" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="TLO-AREA-door1" cx="228.5291" cy="388.2756" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="SSED-CONFERENCE-ROOM" cx="196.27455" cy="418.49518" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="PM-AREA-door2" cx="135.54942" cy="389.09302" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="PM-AREA-door1" cx="126.48401" cy="334.70059" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="SSED-RECORDS" cx="96.409882" cy="415.85754" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="SSED-DiVa" cx="100.72674" cy="387.07846" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="SSED-CHIEF" cx="106.62646" cy="354.27032" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="SSED-STORAGE" cx="126.9157" cy="163.89679" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="Door3" cx="215.12355" cy="148.7878" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="ESG-LAB-door" cx="86.481102" cy="38.563957" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="ESG-STAFF-Room" cx="213.82848" cy="214.97964" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="TLO-AREA-door2" cx="295.56104" cy="463.48691" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="OD-BOARD-ROOM-door1" cx="481.88504" cy="313.18457" r="5" fill="green" stroke="black" stroke-width="1" />
             </g>
         </svg>
         {% elif floor == '3' %}
@@ -662,18 +1111,6 @@
             viewBox="0 0 679.97919 509.85208" version="1.1" id="svg-floor-3" xmlns="http://www.w3.org/2000/svg">
             <image href="{{ url_for('static', filename='images/3rd_Floor_Asti.png') }}" x="0" y="0" width="679.97919" height="509.85208" opacity="0.8"/>
             <g id="layer2">
-                <circle id="TERRACE-Door" cx="253.97528" cy="156.98983" r="5" fill="red" stroke="black" stroke-width="1" />
-                <circle id="HALLWAY-door1" cx="298.53268" cy="114.46805" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="HALLWAY-door2" cx="475.57411" cy="117.13081" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="door3" cx="467.08430" cy="129.07413" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="CSD-COMPUTER-LAB-door1" cx="310.94610" cy="129.22170" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="door1" cx="561.86004" cy="166.66547" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="door2" cx="210.31595" cy="149.06284" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="CSD-CONFERENCE-ROOM" cx="414.41859" cy="98.42442" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="CSD-COMPUTER-LAB-door4" cx="640.00360" cy="128.61121" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="CSD-CHIEF" cx="335.56393" cy="73.96221" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="CSD-COMPUTER-LAB-door3" cx="561.47964" cy="89.50290" r="5" fill="green" stroke="black" stroke-width="1" />
-                <circle id="CSD-COMPUTER-LAB-door2" cx="375.86218" cy="129.01821" r="5" fill="green" stroke="black" stroke-width="1" />
             </g>
         </svg>
         {% elif floor == '4' %}
@@ -681,33 +1118,92 @@
             viewBox="0 0 552.97919 442.91251" version="1.1" id="svg-floor-4" xmlns="http://www.w3.org/2000/svg">
             <image href="{{ url_for('static', filename='images/4th_Floor_NEC.png') }}" x="0" y="0" width="552.97919" height="442.91251" opacity="0.8"/>
             <g id="layer2">
-                <circle id="room-409" cx="235.41278" cy="366.35754" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="room-406" cx="381.15317" cy="366.70477" r="5" fill="blue" stroke="black" stroke-width="1" />
-                <circle id="room-405" cx="432.12961" cy="366.80652" r="5" fill="blue" stroke="black" stroke-width="1" />
             </g>
         </svg>
         {% else %}
         <p>Please select a floor.</p>
         {% endif %}
         </div>
+    </div>
+
+    <!-- Add Door Modal -->
+    <div id="add-door-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Door</h2>
+                <button class="close-btn" onclick="closeAddDoorModal()">&times;</button>
+            </div>
+            <form id="add-door-form">
+                <div class="form-group">
+                    <label for="door-id">Door ID:</label>
+                    <input type="text" id="door-id" name="door-id" required placeholder="e.g., New-Door-1">
+                </div>
+                <div class="form-group">
+                    <label for="door-type">Door Type:</label>
+                    <select id="door-type" name="door-type" required>
+                        <option value="">Select door type</option>
+                        <option value="room">Room Door (Blue)</option>
+                        <option value="entrance">Entrance Door (Red)</option>
+                        <option value="regular">Regular Door (Green)</option>
+                        <option value="special">Special Door (Orange)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="door-status">Initial Status:</label>
+                    <select id="door-status" name="door-status" required>
+                        <option value="closed">Closed</option>
+                        <option value="open">Open</option>
+                        <option value="locked">Locked</option>
+                        <option value="alert">Alert</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Position:</label>
+                    <p id="selected-coordinates" style="color: #666; font-style: italic;">Click on the map to select position</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeAddDoorModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Door</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-door-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Delete Door</h2>
+                <button class="close-btn" onclick="closeDeleteDoorModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the door <strong id="door-to-delete"></strong>?</p>
+                <p style="color: #dc3545; font-weight: bold;">This action cannot be undone.</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeDeleteDoorModal()">Cancel</button>
+                <button type="button" class="btn-primary" style="background-color: #dc3545;" onclick="confirmDeleteDoor()">Delete Door</button>
+            </div>
+        </div>
+    </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
 <script src="{{ url_for('static', filename='main.js') }}"></script>
 <script>
     const doorsPerFloor = {
-        1: 20,
-        2: 30,
-        3: 12,
-        4: 3
+        1: 0,
+        2: 0,
+        3: 0,
+        4: 0
     };
     const currentFloor = "{{ floor }}";
 
     // Define the door IDs for each floor
     const floorDoorIds = {
-        '1': ["Front-Lobby-Door", "FAD-Room", "AUDITOR", "FAD-door1", "FAD-door2", "FAD-door3", "AUDITOR-door", "KMD_LIB-room", "KMD_LIB-door1", "Training-Room-door2", "Door3", "Back-Lobby-Door", "Door1", "Door2", "PANTRY", "Conference-Room", "path21", "KMD_LIB-door2", "Training-Room-door1"],
-        '2': ["ESG-LAB", "PEDRO", "Door1", "RDD-CONFERENCE-ROOM", "RDD-STAFF-AREA-door2", "DIvAs", "RDD-STAFF-AREA2", "RDD-STAFF-AREA-door1", "RDD-CHIEF", "RDD-STAFF-AREA1", "RDD-ENTRANCE-and-STAFF-AREA", "OD-BOARD-ROOM-door2", "OD-RECORDS_PANTRY", "OD-RECORDS-door", "Door2", "DIRECTORS-OFFICE", "OD-STAFF-AREA", "TLO-AREA-door1", "SSED-CONFERENCE-ROOM", "PM-AREA-door2", "PM-AREA-door1", "SSED-RECORDS", "SSED-DiVa", "SSED-CHIEF", "SSED-STORAGE", "Door3", "ESG-LAB-door", "ESG-STAFF-Room", "TLO-AREA-door2", "OD-BOARD-ROOM-door1"],
-        '3': ["TERRACE-Door", "HALLWAY-door1", "HALLWAY-door2", "door3", "CSD-COMPUTER-LAB-door1", "door1", "door2", "CSD-CONFERENCE-ROOM", "CSD-COMPUTER-LAB-door4", "CSD-CHIEF", "CSD-COMPUTER-LAB-door3", "CSD-COMPUTER-LAB-door2"],
-        '4': ["room-409", "room-406", "room-405"]
+        '1': [],
+        '2': [],
+        '3': [],
+        '4': []
     };
 
     function updateDoorsMonitored(floor) {
@@ -792,17 +1288,25 @@
                     point.y = event.clientY;
                     const svgPoint = point.matrixTransform(ctm.inverse());
                     
+                    // Handle add mode
+                    if (isAddMode) {
+                        selectedCoordinates = {
+                            x: svgPoint.x,
+                            y: svgPoint.y
+                        };
+                        openAddDoorModal();
+                        return;
+                    }
+                    
                     const coordinateText = `X: ${svgPoint.x.toFixed(2)}, Y: ${svgPoint.y.toFixed(2)}`;
                     console.log('Coordinates:', coordinateText); // Debug log
                     
                     // Update both the overlay and the bubble
                     if (coordinateValues) {
                         coordinateValues.textContent = coordinateText;
-                        console.log('Updated coordinate values'); // Debug log
                     }
                     if (coordinateBubble) {
                         coordinateBubble.textContent = coordinateText;
-                        console.log('Updated coordinate bubble'); // Debug log
                     }
                     
                     // Show overlay
@@ -887,21 +1391,521 @@
             });
 
             // Click event
-            doorElement.addEventListener('click', function() {
+            doorElement.addEventListener('click', function(event) {
+                event.stopPropagation();
+                
+                if (isDeleteMode) {
+                    openDeleteDoorModal(doorId);
+                } else {
+                    const doorStatus = this.dataset.status;
+                    
+                    // Update event log with formatted text
+                    const eventLog = document.getElementById('event-log');
+                    const newEvent = document.createElement('li');
+                    
+                    // Format the event log entry with line break between door ID and status
+                    newEvent.innerHTML = `Door ${doorId}<br>Status: ${doorStatus} (${new Date().toLocaleTimeString('en-US', {hour12: true, hour: '2-digit', minute:'2-digit'})})`;
+                    
+                    // Clear "No events yet" message if present
+                    if (eventLog.firstChild?.textContent === 'No events yet.') {
+                        eventLog.innerHTML = '';
+                    }
+                    
+                    eventLog.prepend(newEvent);
+                    if (eventLog.children.length > 5) {
+                        eventLog.removeChild(eventLog.lastChild);
+                    }
+                }
+            });
+
+            } else {
+                // No pre-defined doors to initialize
+                console.log('No pre-defined doors. Use the Add Door button to add doors to the map.');
+            }
+        });
+    }
+
+    // Function to fetch doors from API and add them to the SVG
+    function fetchAndDisplayDoors() {
+        fetch(`/api/doors/${currentFloor}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log('Fetched door data:', data);
+                
+                // Clear existing doors from floorDoorIds
+                floorDoorIds[currentFloor] = [];
+                
+                // Process door data
+                if (data.details) {
+                    // Update doors monitored count
+                    document.getElementById('doors-monitored-value').textContent = Object.keys(data.details).length;
+                    
+                    // Add each door to the SVG
+                    for (const doorId in data.details) {
+                        const doorDetails = data.details[doorId];
+                        
+                        // Add to floorDoorIds
+                        floorDoorIds[currentFloor].push(doorId);
+                        
+                        // Create door data object
+                        const doorData = {
+                            door_id: doorId,
+                            door_type: doorDetails.type || 'regular',
+                            door_status: doorDetails.status || 'unknown',
+                            x: doorDetails.x,
+                            y: doorDetails.y
+                        };
+                        
+                        // Add door to SVG
+                        addDoorToSVG(doorData);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching doors:', error);
+            });
+    }
+
+    // Call the function when the page loads
+    fetchAndDisplayDoors();
+
+
+    // Door Management Variables
+    let isAddMode = false;
+    let isDeleteMode = false;
+    let selectedCoordinates = null;
+    let doorToDelete = null;
+
+    // Door Management Functions
+    function initializeDoorManagement() {
+        const addBtn = document.getElementById('add-door-btn');
+        const deleteBtn = document.getElementById('delete-door-btn');
+        const modeStatus = document.getElementById('mode-status');
+
+        if (addBtn) {
+            addBtn.addEventListener('click', function() {
+                if (isAddMode) {
+                    exitAddMode();
+                } else {
+                    enterAddMode();
+                }
+            });
+        }
+
+        deleteBtn.addEventListener('click', function() {
+            if (isDeleteMode) {
+                exitDeleteMode();
+            } else {
+                enterDeleteMode();
+            }
+        });
+    }
+
+    function enterAddMode() {
+        exitDeleteMode(); // Exit delete mode if active
+        isAddMode = true;
+        
+        const addBtn = document.getElementById('add-door-btn');
+        const modeStatus = document.getElementById('mode-status');
+        const svgContainer = document.querySelector('.svg-container');
+        
+        if (addBtn) {
+            addBtn.textContent = 'Cancel Add';
+            addBtn.style.backgroundColor = '#6c757d';
+        }
+        
+        if (modeStatus) {
+            modeStatus.textContent = 'ADD MODE: Click on the map to place a new door';
+            modeStatus.className = 'status-indicator status-add';
+            modeStatus.style.display = 'inline-block';
+        }
+        
+        if (svgContainer) {
+            svgContainer.classList.add('add-mode');
+        }
+        
+        // Reset selected coordinates
+        selectedCoordinates = null;
+        const coordsElement = document.getElementById('selected-coordinates');
+        if (coordsElement) {
+            coordsElement.textContent = 'Click on the map to select position';
+        }
+    }
+
+    function exitAddMode() {
+        isAddMode = false;
+        
+        const addBtn = document.getElementById('add-door-btn');
+        const modeStatus = document.getElementById('mode-status');
+        const svgContainer = document.querySelector('.svg-container');
+        
+        addBtn.innerHTML = '<i class="fas fa-plus"></i> Add Door';
+        addBtn.style.backgroundColor = '#28a745';
+        
+        modeStatus.style.display = 'none';
+        svgContainer.classList.remove('add-mode');
+        
+        // Close modal if open
+        closeAddDoorModal();
+    }
+
+    function enterDeleteMode() {
+        exitAddMode(); // Exit add mode if active
+        isDeleteMode = true;
+        
+        const deleteBtn = document.getElementById('delete-door-btn');
+        const modeStatus = document.getElementById('mode-status');
+        const svgContainer = document.querySelector('.svg-container');
+        
+        deleteBtn.textContent = 'Cancel Delete';
+        deleteBtn.classList.add('active');
+        
+        modeStatus.textContent = 'DELETE MODE: Click on a door to delete it';
+        modeStatus.className = 'status-indicator status-delete';
+        modeStatus.style.display = 'inline-block';
+        
+        svgContainer.classList.add('delete-mode');
+    }
+
+    function exitDeleteMode() {
+        isDeleteMode = false;
+        
+        const deleteBtn = document.getElementById('delete-door-btn');
+        const modeStatus = document.getElementById('mode-status');
+        const svgContainer = document.querySelector('.svg-container');
+        
+        deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Delete Door';
+        deleteBtn.classList.remove('active');
+        
+        modeStatus.style.display = 'none';
+        svgContainer.classList.remove('delete-mode');
+        
+        // Close modal if open
+        closeDeleteDoorModal();
+    }
+
+    function openAddDoorModal() {
+        const modal = document.getElementById('add-door-modal');
+        
+        if (!modal) {
+            return;
+        }
+        
+        modal.classList.add('show');
+        
+        // Update coordinates display
+        if (selectedCoordinates) {
+            const coordsElement = document.getElementById('selected-coordinates');
+            if (coordsElement) {
+                coordsElement.textContent = 
+                    `X: ${selectedCoordinates.x.toFixed(2)}, Y: ${selectedCoordinates.y.toFixed(2)}`;
+            }
+        }
+    }
+
+    function closeAddDoorModal() {
+        const modal = document.getElementById('add-door-modal');
+        modal.classList.remove('show');
+        
+        // Reset form
+        document.getElementById('add-door-form').reset();
+        selectedCoordinates = null;
+        document.getElementById('selected-coordinates').textContent = 'Click on the map to select position';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('add-door-modal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeAddDoorModal();
+        }
+    });
+
+    document.getElementById('delete-door-modal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeDeleteDoorModal();
+        }
+    });
+
+    function openDeleteDoorModal(doorId) {
+        const modal = document.getElementById('delete-door-modal');
+        const doorNameElement = document.getElementById('door-to-delete');
+        
+        doorNameElement.textContent = doorId;
+        doorToDelete = doorId;
+        modal.classList.add('show');
+    }
+
+    function closeDeleteDoorModal() {
+        const modal = document.getElementById('delete-door-modal');
+        modal.classList.remove('show');
+        doorToDelete = null;
+    }
+
+    function confirmDeleteDoor() {
+        if (!doorToDelete) return;
+        
+        console.log('Deleting door:', doorToDelete, 'from floor:', currentFloor);
+        
+        // Send delete request to server
+        fetch('/api/delete-door', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                door_id: doorToDelete,
+                floor: currentFloor
+            })
+        })
+        .then(response => {
+            console.log('Delete door response status:', response.status);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Delete door response data:', data);
+            if (data.success) {
+                // Remove door from SVG
+                const doorElement = document.getElementById(doorToDelete);
+                if (doorElement) {
+                    doorElement.remove();
+                }
+                
+                // Remove from floor doors list
+                if (floorDoorIds[currentFloor]) {
+                    const index = floorDoorIds[currentFloor].indexOf(doorToDelete);
+                    if (index > -1) {
+                        floorDoorIds[currentFloor].splice(index, 1);
+                    }
+                }
+                
+                // Update doors monitored count
+                const currentCount = parseInt(document.getElementById('doors-monitored-value').textContent);
+                document.getElementById('doors-monitored-value').textContent = currentCount - 1;
+                
+                // Add to event log
+                const eventLog = document.getElementById('event-log');
+                const newEvent = document.createElement('li');
+                newEvent.textContent = `Door ${doorToDelete} deleted (${new Date().toLocaleTimeString()})`;
+                eventLog.prepend(newEvent);
+                if (eventLog.children.length > 5) {
+                    eventLog.removeChild(eventLog.lastChild);
+                }
+                
+                closeDeleteDoorModal();
+                exitDeleteMode();
+                alert('Door deleted successfully!');
+            } else {
+                console.error('Delete door failed:', data.error);
+                alert('Failed to delete door: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Delete door error:', error);
+            alert('Failed to delete door. Error: ' + error.message);
+        });
+    }
+
+    // Handle add door form submission
+    document.getElementById('add-door-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!selectedCoordinates) {
+            alert('Please select a position on the map first');
+            return;
+        }
+        
+        const formData = new FormData(this);
+        const doorId = formData.get('door-id').trim();
+        const doorType = formData.get('door-type');
+        const doorStatus = formData.get('door-status');
+        
+        // Validate door ID
+        if (!doorId) {
+            alert('Please enter a door ID');
+            return;
+        }
+        
+        // Check if door ID already exists on current floor
+        const currentFloorDoors = floorDoorIds[currentFloor] || [];
+        if (currentFloorDoors.includes(doorId)) {
+            alert('A door with this ID already exists on this floor');
+            return;
+        }
+        
+        const doorData = {
+            door_id: doorId,
+            door_type: doorType,
+            door_status: doorStatus,
+            floor: currentFloor,
+            x: selectedCoordinates.x,
+            y: selectedCoordinates.y
+        };
+        
+        console.log('Sending door data:', doorData);
+        console.log('Current floor:', currentFloor);
+        console.log('Selected coordinates:', selectedCoordinates);
+        
+        // Disable submit button to prevent double submission
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Adding...';
+        
+        // Send add request to server
+        fetch('/api/add-door', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(doorData)
+        })
+        .then(response => {
+            console.log('Add door response status:', response.status);
+            console.log('Add door response headers:', response.headers.get('content-type'));
+            
+            if (!response.ok) {
+                // Try to get error message from response
+                return response.text().then(text => {
+                    console.log('Error response text:', text);
+                    try {
+                        const errorData = JSON.parse(text);
+                        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                    } catch (parseError) {
+                        throw new Error(`HTTP error! status: ${response.status}. Response: ${text.substring(0, 200)}`);
+                    }
+                });
+            }
+            
+            // Check if response is JSON
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                return response.text().then(text => {
+                    console.log('Non-JSON response:', text.substring(0, 200));
+                    throw new Error('Server returned non-JSON response. Check if you have admin privileges.');
+                });
+            }
+            
+            return response.json();
+        })
+        .then(data => {
+            console.log('Add door response data:', data);
+            if (data.success) {
+                // Add door to SVG
+                addDoorToSVG(doorData);
+                
+                // Add to current floor doors list
+                if (!floorDoorIds[currentFloor]) {
+                    floorDoorIds[currentFloor] = [];
+                }
+                floorDoorIds[currentFloor].push(doorId);
+                
+                // Update doors monitored count
+                const currentCount = parseInt(document.getElementById('doors-monitored-value').textContent);
+                document.getElementById('doors-monitored-value').textContent = currentCount + 1;
+                
+                // Add to event log
+                const eventLog = document.getElementById('event-log');
+                const newEvent = document.createElement('li');
+                newEvent.textContent = `Door ${doorData.door_id} added (${new Date().toLocaleTimeString()})`;
+                eventLog.prepend(newEvent);
+                if (eventLog.children.length > 5) {
+                    eventLog.removeChild(eventLog.lastChild);
+                }
+                
+                closeAddDoorModal();
+                exitAddMode();
+                alert('Door added successfully!');
+            } else {
+                console.error('Add door failed:', data.error);
+                alert('Failed to add door: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Add door error:', error);
+            alert('Failed to add door. Please try again. Error: ' + error.message);
+        })
+        .finally(() => {
+            // Re-enable submit button
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+        });
+    });
+
+    function addDoorToSVG(doorData) {
+        const svgMap = document.querySelector('.svg-map');
+        const layer = svgMap.querySelector('g');
+        
+        // Determine door color based on type
+        const doorColors = {
+            'room': 'blue',
+            'entrance': 'red',
+            'regular': 'green',
+            'special': 'orange'
+        };
+        
+        const color = doorColors[doorData.door_type] || 'green';
+        
+        // Create new door element
+        const doorElement = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        doorElement.setAttribute('id', doorData.door_id);
+        doorElement.setAttribute('cx', doorData.x);
+        doorElement.setAttribute('cy', doorData.y);
+        doorElement.setAttribute('r', '5');
+        doorElement.setAttribute('fill', color);
+        doorElement.setAttribute('stroke', 'black');
+        doorElement.setAttribute('stroke-width', '1');
+        
+        // Add door functionality
+        doorElement.classList.add('door-element');
+        doorElement.style.cursor = 'pointer';
+        doorElement.dataset.status = doorData.door_status;
+        
+        // Add event listeners
+        addDoorEventListeners(doorElement, doorData.door_id);
+        
+        // Add to SVG
+        layer.appendChild(doorElement);
+    }
+
+    function addDoorEventListeners(doorElement, doorId) {
+        const tooltip = document.getElementById('door-tooltip');
+        
+        // Hover events
+        doorElement.addEventListener('mouseover', function(event) {
+            const doorStatus = this.dataset.status;
+            tooltip.textContent = `ID: ${doorId}, Status: ${doorStatus}`;
+            tooltip.style.left = `${event.pageX + 10}px`;
+            tooltip.style.top = `${event.pageY + 10}px`;
+            tooltip.style.opacity = 1;
+        });
+
+        doorElement.addEventListener('mouseout', function() {
+            tooltip.style.opacity = 0;
+        });
+
+        // Click event
+        doorElement.addEventListener('click', function(event) {
+            event.stopPropagation();
+            
+            if (isDeleteMode) {
+                openDeleteDoorModal(doorId);
+            } else {
                 const doorStatus = this.dataset.status;
                 alert(`Door Clicked!\nID: ${doorId}\nStatus: ${doorStatus}`);
 
-                // Example: Update event log
+                // Update event log
                 const eventLog = document.getElementById('event-log');
                 const newEvent = document.createElement('li');
-                newEvent.textContent = `Door ${doorId} was clicked. Status: ${doorStatus} (${new Date().toLocaleTimeString()})`;
-                eventLog.prepend(newEvent); // Add to the top of the list
-                if (eventLog.children.length > 5) { // Keep only the last 5 events
+                newEvent.textContent = `Door ${doorId} Status: ${doorStatus} (${new Date().toLocaleTimeString()})`;
+                eventLog.prepend(newEvent);
+                if (eventLog.children.length > 5) {
                     eventLog.removeChild(eventLog.lastChild);
                 }
-            });
-            } else {
-                console.warn(`Door element with ID '${doorId}' not found on floor ${currentFloor}.`);
             }
         });
     }
@@ -910,9 +1914,8 @@
     document.addEventListener('DOMContentLoaded', function() {
         initializeFloorDropdown();
         initializeSvgInteractivity();
-    });
-
-    document.addEventListener('DOMContentLoaded', function() {
+        initializeDoorManagement();
+        
         // Get the navbar height
         const navbar = document.querySelector('nav');
         const sidebar = document.getElementById('fixed-sidebar');

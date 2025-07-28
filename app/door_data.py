@@ -8,10 +8,10 @@ floor_map_files = {
 
 # Mapping of floor numbers to door IDs
 doors_per_floor = {
-    '1': ["Front-Lobby-Door", "FAD-Room", "AUDITOR", "FAD-door1", "FAD-door2", "FAD-door3", "AUDITOR-door", "KMD_LIB-room", "KMD_LIB-door1", "Training-Room-door2", "Door3", "Back-Lobby-Door", "Door1", "Door2", "PANTRY", "Conference-Room", "path21", "KMD_LIB-door2", "Training-Room-door1"],
-    '2': ["ESG-LAB", "PEDRO", "Door1", "RDD-CONFERENCE-ROOM", "RDD-STAFF-AREA-door2", "DIvAs", "RDD-STAFF-AREA2", "RDD-STAFF-AREA-door1", "RDD-CHIEF", "RDD-STAFF-AREA1", "RDD-ENTRANCE-and-STAFF-AREA", "OD-BOARD-ROOM-door2", "OD-RECORDS_PANTRY", "OD-RECORDS-door", "Door2", "DIRECTORS-OFFICE", "OD-STAFF-AREA", "TLO-AREA-door1", "SSED-CONFERENCE-ROOM", "PM-AREA-door2", "PM-AREA-door1", "SSED-RECORDS", "SSED-DiVa", "SSED-CHIEF", "SSED-STORAGE", "Door3", "ESG-LAB-door", "ESG-STAFF-Room", "TLO-AREA-door2", "OD-BOARD-ROOM-door1"],
-    '3': ["TERRACE-Door", "HALLWAY-door1", "HALLWAY-door2", "door3", "CSD-COMPUTER-LAB-door1", "door1", "door2", "CSD-CONFERENCE-ROOM", "CSD-COMPUTER-LAB-door4", "CSD-CHIEF", "CSD-COMPUTER-LAB-door3", "CSD-COMPUTER-LAB-door2"],
-    '4': ["room-409", "room-406", "room-405"],
+    '1': [],
+    '2': [],
+    '3': [],
+    '4': [],
 }
 
 # Current simulated door statuses

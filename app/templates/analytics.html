@@ -1,37 +1,282 @@
 {% extends "base.html" %}
+
 {% block content %}
-<div class="container">
-    <h1 class="mt-4">User Activity Analytics</h1>
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    User Sign-ups per Day
-                </div>
-                <div class="card-body">
-                    <canvas id="userSignupsChart"></canvas>
+<style>
+    /* Include the same CSS variables and styles from dashboard.html */
+    /* 1. CSS Variables */
+    :root {
+        /* Color Variables */
+        --primary-color: #007bff;
+        --primary-hover: #0056b3;
+        --secondary-color: #6c757d;
+        --secondary-hover: #545b62;
+        --success-color: #28a745;
+        --success-hover: #218838;
+        --danger-color: #dc3545;
+        --danger-hover: #c82333;
+        --light-bg: #f8f9fa;
+        --dark-bg: #2c3e50;
+        --dark-bg-secondary: #34495e;
+        --text-light: #ecf0f1;
+        --text-dark: #333;
+        --border-light: #dee2e6;
+        --border-dark: #34495e;
+        --hover-light: #e9ecef;
+        --hover-dark: #34495e;
+        --shadow-light: rgba(0, 0, 0, 0.1);
+        --shadow-dark: rgba(0, 0, 0, 0.3);
+        
+        /* Sidebar Variables */
+        --sidebar-width: 250px;
+        --sidebar-bg: var(--light-bg);
+        --sidebar-text: var(--text-dark);
+        --sidebar-border: var(--border-light);
+        --sidebar-item-hover: var(--hover-light);
+        --sidebar-item-active: var(--primary-color);
+        --sidebar-item-active-text: #fff;
+        --sidebar-shadow: var(--shadow-light);
+        
+        /* Spacing Variables */
+        --spacing-xs: 0.25rem;
+        --spacing-sm: 0.5rem;
+        --spacing-md: 1rem;
+        --spacing-lg: 1.5rem;
+        --spacing-xl: 2rem;
+        
+        /* Transition Variables */
+        --transition-fast: 0.2s ease;
+        --transition-normal: 0.3s ease;
+        --transition-slow: 0.5s ease;
+        
+        /* Border Radius */
+        --border-radius-sm: 3px;
+        --border-radius-md: 5px;
+        --border-radius-lg: 10px;
+    }
+
+    /* 2. Dark Mode Variables */
+    body.dark-mode {
+        --sidebar-bg: var(--dark-bg);
+        --sidebar-text: var(--text-light);
+        --sidebar-border: var(--dark-bg-secondary);
+        --sidebar-item-hover: var(--dark-bg-secondary);
+        --sidebar-item-active: #3498db;
+        --sidebar-shadow: var(--shadow-dark);
+    }
+
+    /* 3. Base Styles */
+    body {
+        overflow-x: hidden; /* Prevent horizontal scrolling */
+    }
+
+    /* 4. Layout Components */
+    /* Dashboard Container */
+    .dashboard-container {
+        display: flex;
+        position: relative;
+        margin-top: 2px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: var(--sidebar-width);
+        background-color: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        padding: var(--spacing-md);
+        box-shadow: 2px 0 5px var(--sidebar-shadow);
+        height: calc(100vh - 90px);
+        position: fixed !important;
+        top: 90px;
+        left: 0;
+        overflow-y: auto;
+        z-index: 100;
+        will-change: transform;
+        transition: transform 0.3s ease-in-out, background-color 0.3s ease, color 0.3s ease;
+        border-right: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar h3 {
+        font-size: 1.2rem;
+        margin-bottom: var(--spacing-md);
+        padding-bottom: var(--spacing-sm);
+        border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar li {
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .sidebar a {
+        display: block;
+        padding: var(--spacing-sm) var(--spacing-md);
+        color: var(--sidebar-text);
+        text-decoration: none;
+        border-radius: var(--border-radius-md);
+        transition: background-color var(--transition-fast);
+    }
+
+    .sidebar a:hover {
+        background-color: var(--sidebar-item-hover);
+    }
+
+    .sidebar a.active {
+        background-color: var(--sidebar-item-active);
+        color: var(--sidebar-item-active-text);
+    }
+
+    .sidebar i {
+        margin-right: var(--spacing-sm);
+        width: 20px;
+        text-align: center;
+    }
+
+    /* Main Content */
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: var(--spacing-md);
+        width: calc(100% - var(--sidebar-width));
+        min-height: calc(100vh - 90px);
+        overflow-x: hidden;
+        box-sizing: border-box;
+        transition: margin-left 0.3s ease-in-out, width 0.3s ease-in-out;
+    }
+
+    /* Analytics specific styles */
+    .analytics-title {
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+    }
+
+    .chart-container {
+        background-color: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: 0 2px 6px var(--shadow-light);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .chart-header {
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        font-weight: bold;
+    }
+
+    .chart-body {
+        padding: 1.5rem;
+        height: 300px;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+        }
+        
+        .main-content {
+            margin-left: 0;
+            width: 100%;
+        }
+        
+        .chart-row {
+            flex-direction: column;
+        }
+        
+        .chart-container {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <div class="sidebar" id="fixed-sidebar">
+        <h3><i class="fas fa-users"></i> Accounts</h3>
+        <ul>
+            <li><a href="#"><i class="fas fa-user-cog"></i> User Management</a></li>
+            <li><a href="{{ url_for('dashboard', floor='1') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('analytics') }}" class="active"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1 class="analytics-title">User Activity Analytics</h1>
+        
+        <div class="row chart-row">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        User Sign-ups per Day
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="userSignupsChart"></canvas>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    Door Status Distribution
-                </div>
-                <div class="card-body">
-                    <canvas id="doorStatusChart"></canvas>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        Door Status Distribution
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="doorStatusChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // Get the navbar height
+        const navbar = document.querySelector('nav');
+        const sidebar = document.getElementById('fixed-sidebar');
+        
+        if (navbar && sidebar) {
+            const navbarHeight = navbar.offsetHeight;
+            
+            // Set the correct top position for sidebar
+            sidebar.style.top = navbarHeight + 'px';
+            sidebar.style.height = `calc(100vh - ${navbarHeight}px)`;
+            
+            // Ensure the sidebar stays fixed when scrolling
+            window.addEventListener('scroll', function() {
+                // Force the sidebar to maintain its fixed position
+                sidebar.style.position = 'fixed';
+            });
+            
+            // Also handle resize events
+            window.addEventListener('resize', function() {
+                sidebar.style.position = 'fixed';
+                sidebar.style.top = navbar.offsetHeight + 'px';
+                sidebar.style.height = `calc(100vh - ${navbar.offsetHeight}px)`;
+            });
+        }
+
         // Fetch and render user sign-ups chart
         fetch('/api/analytics/user_signups')
             .then(response => response.json())
             .then(data => {
+                console.log('Chart data:', data);  // Debug log
+                
+                // If no data, use sample data for testing
+                if (!data.labels || !data.values || data.labels.length === 0 || data.values.length === 0) {
+                    console.warn('No data available, using sample data');
+                    data = {
+                        labels: ['2024-01-01', '2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05'],
+                        values: [3, 7, 5, 12, 8]
+                    };
+                }
+                
                 const ctx = document.getElementById('userSignupsChart').getContext('2d');
                 new Chart(ctx, {
                     type: 'line',
@@ -43,10 +288,24 @@
                             borderColor: 'rgba(75, 192, 192, 1)',
                             backgroundColor: 'rgba(75, 192, 192, 0.2)',
                             fill: true,
+                            borderWidth: 3,  // Make line thicker
+                            tension: 0.1,    // Add slight curve
+                            pointRadius: 5,  // Make points more visible
+                            pointBackgroundColor: 'rgba(75, 192, 192, 1)'
                         }]
                     },
                     options: {
                         responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: true,
+                                text: 'User Sign-ups Over Time'
+                            }
+                        },
                         scales: {
                             x: {
                                 display: true,
@@ -57,6 +316,7 @@
                             },
                             y: {
                                 display: true,
+                                beginAtZero: true,  // Start y-axis at 0
                                 title: {
                                     display: true,
                                     text: 'Number of Sign-ups'
@@ -65,6 +325,11 @@
                         }
                     }
                 });
+            })
+            .catch(error => {
+                console.error('Error loading chart data:', error);
+                document.getElementById('userSignupsChart').parentNode.innerHTML = 
+                    '<div class="alert alert-danger">Error loading chart data</div>';
             });
 
         // Fetch and render door status chart
@@ -88,10 +353,62 @@
                         }]
                     },
                     options: {
-                        responsive: true
+                        responsive: true,
+                        maintainAspectRatio: false
                     }
                 });
             });
+            
+        // Add mobile sidebar toggle functionality if needed
+        function handleResponsiveLayout() {
+            const isMobile = window.innerWidth <= 768;
+            if (isMobile) {
+                // Add mobile toggle button if it doesn't exist
+                if (!document.querySelector('.mobile-sidebar-toggle')) {
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = 'mobile-sidebar-toggle btn btn-primary';
+                    toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                    toggleBtn.style.cssText = `
+                        position: fixed;
+                        top: 80px;
+                        left: 10px;
+                        z-index: 1060;
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+                    `;
+                    
+                    toggleBtn.onclick = () => {
+                        const sidebar = document.querySelector('.sidebar');
+                        if (sidebar.style.transform === 'translateX(0px)') {
+                            sidebar.style.transform = 'translateX(-100%)';
+                            toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                        } else {
+                            sidebar.style.transform = 'translateX(0)';
+                            toggleBtn.innerHTML = '<i class="fas fa-times"></i>';
+                        }
+                    };
+                    
+                    document.body.appendChild(toggleBtn);
+                }
+            } else {
+                // Remove mobile toggle if it exists
+                const toggleBtn = document.querySelector('.mobile-sidebar-toggle');
+                if (toggleBtn) {
+                    toggleBtn.remove();
+                }
+            }
+        }
+        
+        // Initialize responsive layout
+        handleResponsiveLayout();
+        
+        // Handle window resize
+        window.addEventListener('resize', handleResponsiveLayout);
     });
 </script>
 {% endblock %}

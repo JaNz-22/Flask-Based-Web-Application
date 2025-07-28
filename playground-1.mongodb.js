@@ -5,9 +5,9 @@ use('one_autumn_leaf_db');
 
 // Insert a sample user (like your signup form might)
 db.getCollection('users').insertOne({
-  username: 'Franz',
+  username: 'YeXiu_22',
   email: 'leedojun10@gmail.com',
-  password: '12345678', // In production, store hashed passwords!
+  password: '$argon2id$v=19$m=65536,t=3,p=4$dV9SrTxIcM6aigD0OHEygQ$vnSCMAiwqUmGKpKzA21f3llZ82H5Czi3ETIn5lhtl1U', // In production, store hashed passwords!
   createdAt: new Date()
 });
 

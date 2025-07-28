@@ -9,81 +9,11 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <style>
-        /* Fixed navbar styles */
-        body {
-            padding-top: 90px; /* Adjust this value based on your navbar height */
-        }
-        
-        .navbar {
-            position: fixed !important;
-            top: 0;
-            left: 0;
-            right: 0;
-            width: 100%;
-            z-index: 1030; /* Higher than sidebar */
-            transition: top 0.3s;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-        
-        /* Ensure content doesn't get hidden under navbar */
-        .main-content-centered {
-            margin-top: 20px;
-        }
-        
-        /* Responsive navbar adjustments */
-        @media (max-width: 768px) {
-            body {
-                padding-top: 70px;
-            }
-            
-            .navbar {
-                padding: 0.25rem 1rem;
-            }
-            
-            .navbar-brand {
-                font-size: 1.1rem;
-            }
-            
-            .navbar-brand img {
-                width: 48px !important;
-                height: 48px !important;
-            }
-            
-            .navbar-nav {
-                background-color: var(--navbar-bg);
-                padding: 1rem 0;
-                margin-top: 0.5rem;
-                border-radius: 0.5rem;
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            }
-            
-            .nav-item {
-                margin: 0.25rem 0;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            body {
-                padding-top: 60px;
-            }
-            
-            .navbar {
-                padding: 0.2rem 0.75rem;
-            }
-            
-            .navbar-brand {
-                font-size: 1rem;
-            }
-            
-            .navbar-brand img {
-                width: 40px !important;
-                height: 40px !important;
-            }
-        }
-    </style>
 </head>
 <body>
+    <!-- Add the space background div -->
+    <div class="space-background"></div>
+    
     <nav class="navbar navbar-expand-lg">
         <a class="navbar-brand" href="{{ url_for('index') }}">
             <img src="{{ url_for('static', filename='logo.png') }}" width="70px" height="70px"
@@ -103,11 +33,6 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('dashboard', floor='1') }}">
                         <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('analytics') }}">
-                        <i class="fas fa-chart-bar"></i> Analytics
                     </a>
                 </li>
                 <li class="nav-item">
@@ -155,7 +80,7 @@
         {% endif %}
     {% endwith %}
 
-    <div class="main-content-centered" style="position: relative; z-index: 1;">
+    <div class="main-content-centered">
         {% block content %}{% endblock %}
     </div>
 
@@ -211,13 +136,6 @@
                 
                 // Always keep navbar visible
                 navbar.style.top = "0";
-                
-                // Alternative: Hide on scroll down, show on scroll up
-                // if (prevScrollpos > currentScrollPos) {
-                //     navbar.style.top = "0";
-                // } else {
-                //     navbar.style.top = "-90px"; // Adjust based on navbar height
-                // }
                 
                 prevScrollpos = currentScrollPos;
             });

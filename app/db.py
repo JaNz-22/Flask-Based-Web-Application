@@ -27,3 +27,4 @@ ph = PasswordHasher()
 # Optional: expose collections directly for convenience
 users_collection = db["users"]
 logs_collection = db["logs"]  # Future-proofing: for login logs or door access
+doors_collection = db["doors"]  # Add this line for storing doors
